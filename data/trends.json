@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-27T11:12:06.451836+00:00",
+  "generated_at": "2026-08-27T11:33:45.722001+00:00",
   "title": "PES support trends \u00b7 Mar \u2192 Aug 2026",
   "window": "2026-03-09 \u2264 created < 2026-08-24",
   "window_label": "9 Mar \u2013 23 Aug 2026",
@@ -10,13 +10,55 @@
     "ttr": "Calendar hours created \u2192 first terminal status (changelog)",
     "first_response": "Calendar hours created \u2192 first human non-reporter comment",
     "incoming": "Count of tickets created in the bucket",
-    "personal_closer": "Closer = author of first changelog transition into a terminal status. Bucketed by closed date. Person focus: arjit."
+    "ist_buckets": "Created timestamp converted to IST and grouped into 3-hour windows"
   },
   "cohort": {
     "n": 777,
     "n_before": 382,
     "n_after": 395
   },
+  "ist_buckets": [
+    {
+      "bucket": "09:00\u201312:00 IST",
+      "opened": 45,
+      "share_pct": 5.8
+    },
+    {
+      "bucket": "12:00\u201315:00 IST",
+      "opened": 66,
+      "share_pct": 8.5
+    },
+    {
+      "bucket": "15:00\u201318:00 IST",
+      "opened": 104,
+      "share_pct": 13.4
+    },
+    {
+      "bucket": "18:00\u201321:00 IST",
+      "opened": 144,
+      "share_pct": 18.5
+    },
+    {
+      "bucket": "21:00\u201300:00 IST",
+      "opened": 146,
+      "share_pct": 18.8
+    },
+    {
+      "bucket": "00:00\u201303:00 IST",
+      "opened": 134,
+      "share_pct": 17.2
+    },
+    {
+      "bucket": "03:00\u201306:00 IST",
+      "opened": 89,
+      "share_pct": 11.5
+    },
+    {
+      "bucket": "06:00\u201309:00 IST",
+      "opened": 49,
+      "share_pct": 6.3
+    }
+  ],
   "weekly": {
     "all": [
       {
@@ -3371,149 +3413,6 @@
       }
     }
   },
-  "personal_impact": {
-    "definition": "Closer = author of first changelog transition into a terminal status. Bucketed by closed date. Person focus: arjit.",
-    "before": {
-      "n_closed_with_closer": 362,
-      "person": "arjit",
-      "person_closed": 9,
-      "person_share_pct": 2.5,
-      "top_closers": [
-        {
-          "person": "Juan Perozo",
-          "n": 77
-        },
-        {
-          "person": "Anthony Schmieder",
-          "n": 64
-        },
-        {
-          "person": "prajjwal",
-          "n": 49
-        },
-        {
-          "person": "Sagar Saluja",
-          "n": 29
-        },
-        {
-          "person": "Max Rondon",
-          "n": 26
-        },
-        {
-          "person": "puja",
-          "n": 23
-        },
-        {
-          "person": "rupsha",
-          "n": 16
-        },
-        {
-          "person": "Yohannes Kifle",
-          "n": 15
-        }
-      ]
-    },
-    "after": {
-      "n_closed_with_closer": 401,
-      "person": "arjit",
-      "person_closed": 86,
-      "person_share_pct": 21.4,
-      "top_closers": [
-        {
-          "person": "Vivek Andhavarapu",
-          "n": 101
-        },
-        {
-          "person": "arjit",
-          "n": 86
-        },
-        {
-          "person": "yash.singh",
-          "n": 37
-        },
-        {
-          "person": "suyash shah",
-          "n": 31
-        },
-        {
-          "person": "rohan.kumar",
-          "n": 28
-        },
-        {
-          "person": "Anthony Schmieder",
-          "n": 26
-        },
-        {
-          "person": "Max Rondon",
-          "n": 24
-        },
-        {
-          "person": "justin.jose",
-          "n": 19
-        }
-      ]
-    },
-    "person_closed_change": 77,
-    "person_share_pp": 18.9,
-    "weekly_person_closed": [
-      {
-        "week_monday": "2026-05-18",
-        "person_closed": 2
-      },
-      {
-        "week_monday": "2026-05-25",
-        "person_closed": 7
-      },
-      {
-        "week_monday": "2026-06-01",
-        "person_closed": 5
-      },
-      {
-        "week_monday": "2026-06-08",
-        "person_closed": 3
-      },
-      {
-        "week_monday": "2026-06-15",
-        "person_closed": 7
-      },
-      {
-        "week_monday": "2026-06-22",
-        "person_closed": 8
-      },
-      {
-        "week_monday": "2026-06-29",
-        "person_closed": 6
-      },
-      {
-        "week_monday": "2026-07-06",
-        "person_closed": 11
-      },
-      {
-        "week_monday": "2026-07-13",
-        "person_closed": 14
-      },
-      {
-        "week_monday": "2026-07-20",
-        "person_closed": 16
-      },
-      {
-        "week_monday": "2026-07-27",
-        "person_closed": 4
-      },
-      {
-        "week_monday": "2026-08-03",
-        "person_closed": 7
-      },
-      {
-        "week_monday": "2026-08-10",
-        "person_closed": 3
-      },
-      {
-        "week_monday": "2026-08-17",
-        "person_closed": 2
-      }
-    ]
-  },
   "impact_stories": [
     {
       "id": "highest_mean_ttr",
@@ -3554,26 +3453,6 @@
       "after_label": "10.1h mean",
       "delta_label": "-64.8%",
       "detail": "Response SLA 71.3% \u2192 86.9% (+15.6 pp)."
-    },
-    {
-      "id": "personal_closer_share",
-      "title": "Personal closer share (arjit)",
-      "strength": "personal",
-      "why": "Direct ownership signal: you as changelog closer on finished tickets.",
-      "before_label": "9 closes (2.5%)",
-      "after_label": "86 closes (21.4%)",
-      "delta_label": "+77 closes",
-      "detail": "Share of all closings after June: 21.4% (86/401)."
-    },
-    {
-      "id": "incoming_context",
-      "title": "Incoming demand (context)",
-      "strength": "context",
-      "why": "Volume rose after June \u2014 speed gains are not from a quieter queue.",
-      "before_label": "382 opened",
-      "after_label": "395 opened",
-      "delta_label": "+3.4%",
-      "detail": "Use this so leadership doesn\u2019t read speed gains as \u2018fewer tickets\u2019."
     }
   ]
 }

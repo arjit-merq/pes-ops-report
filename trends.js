@@ -1,6 +1,6 @@
 /* Standalone PES Mar→Aug trends page */
 
-const ASSET_VERSION = "20260827t";
+const ASSET_VERSION = "20260827u";
 
 const COLORS = {
   before: "#94a3b8",
@@ -65,19 +65,14 @@ function junePlugin() {
       const meta = c.getDatasetMeta(0);
       if (!meta?.data?.length) return;
       const labels = c.data.labels || [];
-      // first label after May — weekly labels are Wxx; monthly are 2026-0x
       let idx = -1;
       for (let i = 0; i < labels.length; i++) {
         const lab = String(labels[i]);
-        if (lab.startsWith("2026-06") || lab === "W23" || lab === "W24") {
-          // prefer first June week; W23 is ~Jun 1 2026
-          if (lab.startsWith("2026-06") || lab === "W23") {
-            idx = i;
-            break;
-          }
+        if (lab.startsWith("2026-06") || lab === "W23") {
+          idx = i;
+          break;
         }
       }
-      // fallback: first point with after phase stored on chart
       if (idx < 0 && c.$phaseFlags) {
         idx = c.$phaseFlags.findIndex((p) => p === "after");
       }
@@ -105,9 +100,7 @@ function junePlugin() {
 function strengthLabel(s) {
   if (s === "strongest") return "Strongest signal";
   if (s === "strong") return "Strong";
-  if (s === "personal") return "Personal";
-  if (s === "supporting") return "Supporting";
-  return "Context";
+  return "Supporting";
 }
 
 function renderStories(stories) {
@@ -135,44 +128,52 @@ function phaseLegend() {
   </div>`;
 }
 
+function peakIstBucket(buckets) {
+  if (!buckets?.length) return null;
+  return buckets.reduce((a, b) => (b.opened > a.opened ? b : a), buckets[0]);
+}
+
 function buildPage(data) {
   const weekly = data.weekly.by_priority["Highest+High"];
   const weeklyAll = data.weekly.all;
   const monthly = data.monthly.all;
   const impact = data.impact_jun.by_priority;
-  const personal = data.personal_impact;
+  const ist = data.ist_buckets || [];
+  const peak = peakIstBucket(ist);
 
   const root = document.getElementById("trends-main");
   root.innerHTML = `
     <p class="trends-lead">
       Created-cohort trends for PES tickets from <strong>${data.window_label}</strong>.
-      The impact split is <strong>Mar–May vs Jun–Aug</strong> (tickets that arrived after ~June join).
-      Charts below are week-on-week; cards are the talking points for today.
+      Impact cards compare <strong>Mar–May vs Jun–Aug</strong> (tickets that arrived after ~June).
     </p>
 
     <section class="section-block">
-      <h2>Ways to show impact</h2>
-      <p class="sub">Pick 2–3 cards for the conversation. Speed + SLA on urgent work is the team story; closer share is the personal story. Incoming volume is context so gains aren’t misread as “fewer tickets.”</p>
+      <h2>Impact summary</h2>
+      <p class="sub">Four metrics that best show improvement on urgent work and responsiveness after June.</p>
       ${renderStories(data.impact_stories)}
       <p class="caveat">${data.definition.join_framing} Closed-at = first terminal changelog transition; first response = first human non-reporter comment.</p>
     </section>
 
     <section class="section-block">
-      <h2>1 · Cases incoming</h2>
-      <p class="sub">Tickets created each week (all priorities). Demand stayed high after June — speed improvements happened while intake held.</p>
+      <h2>Cases opened by month</h2>
+      <p class="sub">Created month in IST — demand stayed steady after June (${impact.all.before.n_opened} Mar–May → ${impact.all.after.n_opened} Jun–Aug).</p>
       ${phaseLegend()}
-      <div class="kpi-row">
-        <div class="kpi"><div class="label">Opened Mar–May</div><div class="value">${impact.all.before.n_opened}</div></div>
-        <div class="kpi"><div class="label">Opened Jun–Aug</div><div class="value">${impact.all.after.n_opened}</div><div class="hint">${impact.all.opened_change_pct >= 0 ? "+" : ""}${impact.all.opened_change_pct}% vs before</div></div>
-        <div class="kpi"><div class="label">Still open (cohort)</div><div class="value">${impact.all.after.n_open + impact.all.before.n_open}</div></div>
-      </div>
       <div class="chart-row">
-        <div class="chart-box tall"><canvas id="chart-incoming"></canvas></div>
+        <div class="chart-box"><canvas id="chart-monthly-in"></canvas></div>
       </div>
     </section>
 
     <section class="section-block">
-      <h2>2 · Resolution time</h2>
+      <h2>When cases arrive (IST)</h2>
+      <p class="sub">Created timestamps in Asia/Kolkata, grouped into 3-hour windows. Peak window: <strong>${peak ? peak.bucket.replace(" IST", "") : "—"}</strong> (${peak ? peak.opened : "—"} tickets, ${peak ? peak.share_pct : "—"}%). Evening IST into US hours carries the largest share.</p>
+      <div class="chart-row">
+        <div class="chart-box tall"><canvas id="chart-ist"></canvas></div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Resolution time</h2>
       <p class="sub">Highest + High tickets by <em>created</em> week — mean &amp; median hours to first terminal status, plus resolution SLA meet %.</p>
       ${phaseLegend()}
       <div class="kpi-row">
@@ -187,7 +188,7 @@ function buildPage(data) {
     </section>
 
     <section class="section-block">
-      <h2>3 · First response</h2>
+      <h2>First response</h2>
       <p class="sub">Hours to first human PE reply (all priorities, created week) and response SLA meet %.</p>
       ${phaseLegend()}
       <div class="kpi-row">
@@ -200,58 +201,65 @@ function buildPage(data) {
         <div class="chart-box"><canvas id="chart-resp-sla"></canvas></div>
       </div>
     </section>
-
-    <section class="section-block">
-      <h2>4 · Personal closer share</h2>
-      <p class="sub">${personal.definition}</p>
-      <div class="kpi-row">
-        <div class="kpi"><div class="label">Closes Mar–May</div><div class="value">${personal.before.person_closed}</div><div class="hint">${fmtPct(personal.before.person_share_pct)} of closings</div></div>
-        <div class="kpi"><div class="label">Closes Jun–Aug</div><div class="value">${personal.after.person_closed}</div><div class="hint">${fmtPct(personal.after.person_share_pct)} of closings</div></div>
-        <div class="kpi"><div class="label">Delta</div><div class="value">+${personal.person_closed_change}</div><div class="hint">share ${personal.person_share_pp >= 0 ? "+" : ""}${personal.person_share_pp} pp</div></div>
-      </div>
-      <div class="chart-row">
-        <div class="chart-box"><canvas id="chart-personal"></canvas></div>
-      </div>
-    </section>
-
-    <section class="section-block">
-      <h2>Monthly snapshot</h2>
-      <p class="sub">Same metrics rolled up by created month — useful if weekly noise is too busy in the room.</p>
-      <div class="chart-row two">
-        <div class="chart-box"><canvas id="chart-monthly-in"></canvas></div>
-        <div class="chart-box"><canvas id="chart-monthly-ttr"></canvas></div>
-      </div>
-    </section>
   `;
 
   document.getElementById("trends-meta").textContent =
     `${data.cohort.n} tickets · ${data.window_label} · generated ${data.generated_at.slice(0, 10)}`;
 
-  // Incoming weekly
+  // Monthly opened
   {
-    const labels = weeklyAll.map((r) => r.label);
-    const c = chart(document.getElementById("chart-incoming"), {
+    const c = chart(document.getElementById("chart-monthly-in"), {
       type: "bar",
       data: {
-        labels,
+        labels: monthly.map((r) => r.label),
         datasets: [
           {
             label: "Opened",
-            data: weeklyAll.map((r) => r.n_opened),
-            backgroundColor: phaseColors(weeklyAll),
-            borderRadius: 6,
+            data: monthly.map((r) => r.n_opened),
+            backgroundColor: phaseColors(monthly),
+            borderRadius: 8,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, title: { display: true, text: "Incoming by created week", color: COLORS.ink } },
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: "Opened by created month", color: COLORS.ink },
+        },
         scales: commonScales("Tickets"),
       },
       plugins: [junePlugin()],
     });
-    c.$phaseFlags = weeklyAll.map((r) => r.phase);
+    c.$phaseFlags = monthly.map((r) => r.phase);
+  }
+
+  // IST demand timing
+  {
+    chart(document.getElementById("chart-ist"), {
+      type: "bar",
+      data: {
+        labels: ist.map((b) => b.bucket.replace(" IST", "")),
+        datasets: [
+          {
+            label: "Opened",
+            data: ist.map((b) => b.opened),
+            backgroundColor: COLORS.blue,
+            borderRadius: 8,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: "Opened by IST window", color: COLORS.ink },
+        },
+        scales: commonScales("Tickets"),
+      },
+    });
   }
 
   // TTR mean/median H+H
@@ -403,109 +411,6 @@ function buildPage(data) {
     });
     c.$phaseFlags = weeklyAll.map((r) => r.phase);
   }
-
-  // Personal weekly closes
-  {
-    const rows = personal.weekly_person_closed;
-    const nice = rows.map((r) => {
-      const [y, m, day] = r.week_monday.split("-").map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, day));
-      return `W${String(getISOWeek(dt)).padStart(2, "0")}`;
-    });
-    const phases = rows.map((r) => (r.week_monday >= "2026-06-01" ? "after" : "before"));
-    const c = chart(document.getElementById("chart-personal"), {
-      type: "bar",
-      data: {
-        labels: nice,
-        datasets: [
-          {
-            label: "arjit closes",
-            data: rows.map((r) => r.person_closed),
-            backgroundColor: phases.map((p) => (p === "after" ? COLORS.after : COLORS.before)),
-            borderRadius: 6,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          title: { display: true, text: "Weekly closes by arjit (closed week)", color: COLORS.ink },
-        },
-        scales: commonScales("Closes"),
-      },
-      plugins: [junePlugin()],
-    });
-    c.$phaseFlags = phases;
-  }
-
-  // Monthly
-  {
-    chart(document.getElementById("chart-monthly-in"), {
-      type: "bar",
-      data: {
-        labels: monthly.map((r) => r.label),
-        datasets: [
-          {
-            label: "Opened",
-            data: monthly.map((r) => r.n_opened),
-            backgroundColor: phaseColors(monthly),
-            borderRadius: 8,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          title: { display: true, text: "Opened by month", color: COLORS.ink },
-        },
-        scales: commonScales("Tickets"),
-      },
-    });
-
-    const hhMonthly = data.monthly.by_priority["Highest+High"];
-    chart(document.getElementById("chart-monthly-ttr"), {
-      type: "line",
-      data: {
-        labels: hhMonthly.map((r) => r.label),
-        datasets: [
-          {
-            label: "Mean TTR (h)",
-            data: hhMonthly.map((r) => r.mean_ttr_h),
-            borderColor: COLORS.after,
-            tension: 0.25,
-          },
-          {
-            label: "Median TTR (h)",
-            data: hhMonthly.map((r) => r.median_ttr_h),
-            borderColor: COLORS.blue,
-            borderDash: [5, 4],
-            tension: 0.25,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: "bottom", labels: { boxWidth: 12, color: COLORS.muted } },
-          title: { display: true, text: "Highest+High TTR by month", color: COLORS.ink },
-        },
-        scales: commonScales("Hours"),
-      },
-    });
-  }
-}
-
-function getISOWeek(d) {
-  const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const dayNum = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  return Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
 }
 
 async function main() {
