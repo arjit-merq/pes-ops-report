@@ -189,6 +189,62 @@ body.trends-page {
   height: 320px;
 }
 
+.ist-chart-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.ist-chart-grid .chart-box.hero {
+  height: 300px;
+}
+
+.ist-chart-grid .ist-priority-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.ist-chart-grid .ist-priority-row .chart-box {
+  height: 220px;
+}
+
+@media (max-width: 900px) {
+  .ist-chart-grid .ist-priority-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sla-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+.sla-table th,
+.sla-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sla-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.sla-table td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sla-table tr:last-child td {
+  border-bottom: 0;
+}
+
 .kpi-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));

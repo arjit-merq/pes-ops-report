@@ -1,6 +1,6 @@
 /* Standalone PES Mar→Aug trends page */
 
-const ASSET_VERSION = "20260827u";
+const ASSET_VERSION = "20260827v";
 
 const COLORS = {
   before: "#94a3b8",
@@ -128,6 +128,45 @@ function phaseLegend() {
   </div>`;
 }
 
+function renderSlaTable(rows) {
+  if (!rows?.length) return "";
+  return `<table class="sla-table"><thead><tr><th>Priority</th><th>Resolution SLA (how we score)</th><th>In meet rate?</th></tr></thead><tbody>${rows
+    .map(
+      (r) => `<tr>
+        <td>${r.priority}</td>
+        <td>${r.label}</td>
+        <td>${r.included_in_meet_rate ? "Yes" : "No"}</td>
+      </tr>`
+    )
+    .join("")}</tbody></table>`;
+}
+
+function renderIstBarChart(canvasId, buckets, color, title) {
+  chart(document.getElementById(canvasId), {
+    type: "bar",
+    data: {
+      labels: buckets.map((b) => b.bucket.replace(" IST", "")),
+      datasets: [
+        {
+          label: "Opened",
+          data: buckets.map((b) => b.opened),
+          backgroundColor: color,
+          borderRadius: 8,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        title: { display: !!title, text: title, color: COLORS.ink, font: { size: 13, weight: "600" } },
+      },
+      scales: commonScales("Tickets"),
+    },
+  });
+}
+
 function peakIstBucket(buckets) {
   if (!buckets?.length) return null;
   return buckets.reduce((a, b) => (b.opened > a.opened ? b : a), buckets[0]);
@@ -138,8 +177,8 @@ function buildPage(data) {
   const weeklyAll = data.weekly.all;
   const monthly = data.monthly.all;
   const impact = data.impact_jun.by_priority;
-  const ist = data.ist_buckets || [];
-  const peak = peakIstBucket(ist);
+  const ist = data.ist_by_priority || { all: data.ist_buckets || [] };
+  const peak = peakIstBucket(ist.all);
 
   const root = document.getElementById("trends-main");
   root.innerHTML = `
@@ -166,15 +205,22 @@ function buildPage(data) {
 
     <section class="section-block">
       <h2>When cases arrive (IST)</h2>
-      <p class="sub">Created timestamps in Asia/Kolkata, grouped into 3-hour windows. Peak window: <strong>${peak ? peak.bucket.replace(" IST", "") : "—"}</strong> (${peak ? peak.opened : "—"} tickets, ${peak ? peak.share_pct : "—"}%). Evening IST into US hours carries the largest share.</p>
-      <div class="chart-row">
-        <div class="chart-box tall"><canvas id="chart-ist"></canvas></div>
+      <p class="sub">Created timestamps in Asia/Kolkata, grouped into 3-hour windows. Peak overall: <strong>${peak ? peak.bucket.replace(" IST", "") : "—"}</strong> (${peak ? peak.opened : "—"} tickets, ${peak ? peak.share_pct : "—"}%). Evening IST into US hours carries the largest share.</p>
+      <div class="ist-chart-grid">
+        <div class="chart-box hero"><canvas id="chart-ist-all"></canvas></div>
+        <div class="ist-priority-row">
+          <div class="chart-box"><canvas id="chart-ist-highest"></canvas></div>
+          <div class="chart-box"><canvas id="chart-ist-high"></canvas></div>
+          <div class="chart-box"><canvas id="chart-ist-medium"></canvas></div>
+        </div>
       </div>
     </section>
 
     <section class="section-block">
       <h2>Resolution time</h2>
       <p class="sub">Highest + High tickets by <em>created</em> week — mean &amp; median hours to first terminal status, plus resolution SLA meet %.</p>
+      ${renderSlaTable(data.resolution_sla)}
+      <p class="caveat">${data.definition.resolution_sla_source || ""} Closed-at = first changelog transition to a terminal status. TTR uses elapsed calendar hours; business-day SLAs use IST Mon–Fri counts.</p>
       ${phaseLegend()}
       <div class="kpi-row">
         <div class="kpi"><div class="label">Highest mean TTR</div><div class="value">${fmtHours(impact.Highest.after.mean_ttr_h)}</div><div class="hint">${impact.Highest.mean_ttr_change_pct}% vs Mar–May</div></div>
@@ -235,32 +281,11 @@ function buildPage(data) {
     c.$phaseFlags = monthly.map((r) => r.phase);
   }
 
-  // IST demand timing
-  {
-    chart(document.getElementById("chart-ist"), {
-      type: "bar",
-      data: {
-        labels: ist.map((b) => b.bucket.replace(" IST", "")),
-        datasets: [
-          {
-            label: "Opened",
-            data: ist.map((b) => b.opened),
-            backgroundColor: COLORS.blue,
-            borderRadius: 8,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          title: { display: true, text: "Opened by IST window", color: COLORS.ink },
-        },
-        scales: commonScales("Tickets"),
-      },
-    });
-  }
+  // IST demand timing — all + by priority
+  renderIstBarChart("chart-ist-all", ist.all || [], COLORS.blue, "All priorities");
+  renderIstBarChart("chart-ist-highest", ist.Highest || [], "#be123c", "Highest");
+  renderIstBarChart("chart-ist-high", ist.High || [], COLORS.amber, "High");
+  renderIstBarChart("chart-ist-medium", ist.Medium || [], COLORS.after, "Medium");
 
   // TTR mean/median H+H
   {

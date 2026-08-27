@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-27T11:33:45.722001+00:00",
+  "generated_at": "2026-08-27T11:39:17.870658+00:00",
   "title": "PES support trends \u00b7 Mar \u2192 Aug 2026",
   "window": "2026-03-09 \u2264 created < 2026-08-24",
   "window_label": "9 Mar \u2013 23 Aug 2026",
@@ -10,8 +10,41 @@
     "ttr": "Calendar hours created \u2192 first terminal status (changelog)",
     "first_response": "Calendar hours created \u2192 first human non-reporter comment",
     "incoming": "Count of tickets created in the bucket",
-    "ist_buckets": "Created timestamp converted to IST and grouped into 3-hour windows"
+    "ist_buckets": "Created timestamp converted to IST and grouped into 3-hour windows",
+    "resolution_sla_source": "MerQube On-call Guidelines (IST business days Mon\u2013Fri; no holiday calendar)"
   },
+  "resolution_sla": [
+    {
+      "priority": "Highest",
+      "label": "Same IST business day OR \u226424 calendar hours",
+      "kind": "same_business_day_or_24h",
+      "included_in_meet_rate": true
+    },
+    {
+      "priority": "High",
+      "label": "\u22643 IST business days",
+      "kind": "business_days",
+      "included_in_meet_rate": true
+    },
+    {
+      "priority": "Medium",
+      "label": "\u22645 IST business days",
+      "kind": "business_days",
+      "included_in_meet_rate": true
+    },
+    {
+      "priority": "Low",
+      "label": "\u226410 IST business days (~2 weeks)",
+      "kind": "business_days",
+      "included_in_meet_rate": true
+    },
+    {
+      "priority": "Lowest",
+      "label": "No committed resolution SLA (excluded from meet rate)",
+      "kind": "none",
+      "included_in_meet_rate": false
+    }
+  ],
   "cohort": {
     "n": 777,
     "n_before": 382,
@@ -59,6 +92,176 @@
       "share_pct": 6.3
     }
   ],
+  "ist_by_priority": {
+    "all": [
+      {
+        "bucket": "09:00\u201312:00 IST",
+        "opened": 45,
+        "share_pct": 5.8
+      },
+      {
+        "bucket": "12:00\u201315:00 IST",
+        "opened": 66,
+        "share_pct": 8.5
+      },
+      {
+        "bucket": "15:00\u201318:00 IST",
+        "opened": 104,
+        "share_pct": 13.4
+      },
+      {
+        "bucket": "18:00\u201321:00 IST",
+        "opened": 144,
+        "share_pct": 18.5
+      },
+      {
+        "bucket": "21:00\u201300:00 IST",
+        "opened": 146,
+        "share_pct": 18.8
+      },
+      {
+        "bucket": "00:00\u201303:00 IST",
+        "opened": 134,
+        "share_pct": 17.2
+      },
+      {
+        "bucket": "03:00\u201306:00 IST",
+        "opened": 89,
+        "share_pct": 11.5
+      },
+      {
+        "bucket": "06:00\u201309:00 IST",
+        "opened": 49,
+        "share_pct": 6.3
+      }
+    ],
+    "Highest": [
+      {
+        "bucket": "09:00\u201312:00 IST",
+        "opened": 21,
+        "share_pct": 12.4
+      },
+      {
+        "bucket": "12:00\u201315:00 IST",
+        "opened": 15,
+        "share_pct": 8.9
+      },
+      {
+        "bucket": "15:00\u201318:00 IST",
+        "opened": 21,
+        "share_pct": 12.4
+      },
+      {
+        "bucket": "18:00\u201321:00 IST",
+        "opened": 25,
+        "share_pct": 14.8
+      },
+      {
+        "bucket": "21:00\u201300:00 IST",
+        "opened": 35,
+        "share_pct": 20.7
+      },
+      {
+        "bucket": "00:00\u201303:00 IST",
+        "opened": 21,
+        "share_pct": 12.4
+      },
+      {
+        "bucket": "03:00\u201306:00 IST",
+        "opened": 20,
+        "share_pct": 11.8
+      },
+      {
+        "bucket": "06:00\u201309:00 IST",
+        "opened": 11,
+        "share_pct": 6.5
+      }
+    ],
+    "High": [
+      {
+        "bucket": "09:00\u201312:00 IST",
+        "opened": 16,
+        "share_pct": 4.9
+      },
+      {
+        "bucket": "12:00\u201315:00 IST",
+        "opened": 23,
+        "share_pct": 7.0
+      },
+      {
+        "bucket": "15:00\u201318:00 IST",
+        "opened": 30,
+        "share_pct": 9.1
+      },
+      {
+        "bucket": "18:00\u201321:00 IST",
+        "opened": 51,
+        "share_pct": 15.5
+      },
+      {
+        "bucket": "21:00\u201300:00 IST",
+        "opened": 63,
+        "share_pct": 19.1
+      },
+      {
+        "bucket": "00:00\u201303:00 IST",
+        "opened": 68,
+        "share_pct": 20.7
+      },
+      {
+        "bucket": "03:00\u201306:00 IST",
+        "opened": 50,
+        "share_pct": 15.2
+      },
+      {
+        "bucket": "06:00\u201309:00 IST",
+        "opened": 28,
+        "share_pct": 8.5
+      }
+    ],
+    "Medium": [
+      {
+        "bucket": "09:00\u201312:00 IST",
+        "opened": 8,
+        "share_pct": 3.0
+      },
+      {
+        "bucket": "12:00\u201315:00 IST",
+        "opened": 25,
+        "share_pct": 9.5
+      },
+      {
+        "bucket": "15:00\u201318:00 IST",
+        "opened": 48,
+        "share_pct": 18.2
+      },
+      {
+        "bucket": "18:00\u201321:00 IST",
+        "opened": 65,
+        "share_pct": 24.6
+      },
+      {
+        "bucket": "21:00\u201300:00 IST",
+        "opened": 47,
+        "share_pct": 17.8
+      },
+      {
+        "bucket": "00:00\u201303:00 IST",
+        "opened": 44,
+        "share_pct": 16.7
+      },
+      {
+        "bucket": "03:00\u201306:00 IST",
+        "opened": 18,
+        "share_pct": 6.8
+      },
+      {
+        "bucket": "06:00\u201309:00 IST",
+        "opened": 9,
+        "share_pct": 3.4
+      }
+    ]
+  },
   "weekly": {
     "all": [
       {
