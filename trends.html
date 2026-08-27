@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MerQube · PES Trends Mar→Aug 2026</title>
+    <meta
+      name="description"
+      content="Standalone PES support trends — incoming volume, resolution time, first response, and June impact view."
+    />
+    <link rel="icon" href="./assets/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="./assets/merqube-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css?v=20260827t" />
+    <link rel="stylesheet" href="./trends.css?v=20260827t" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="./trends.js?v=20260827t" defer></script>
+  </head>
+  <body class="trends-page">
+    <div class="trends-shell" id="app-root">
+      <header class="trends-top">
+        <div class="trends-brand">
+          <img class="brand-mark" src="./assets/merqube-logo-light.svg" alt="MerQube" />
+          <div>
+            <p class="brand-kicker">Platform Engineering Support</p>
+            <h1>March → August trends</h1>
+          </div>
+        </div>
+        <p class="trends-meta" id="trends-meta">Loading…</p>
+      </header>
+      <main id="trends-main" class="trends-main">
+        <div class="loading-screen">
+          <div class="boot-card">
+            <img src="./assets/merqube-mark.svg" alt="" width="48" height="48" />
+            <p>Building trend charts…</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
