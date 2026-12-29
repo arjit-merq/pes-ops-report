@@ -2,7 +2,7 @@
 
 Static MerQube-branded review of **Platform Engineering Support (PES)** cases.
 
-Data source: offline Jira export for `2026-03-09 ≤ created < 2026-08-05` (682 tickets, from ISO week 11).
+Data source: offline Jira export for `2026-03-09 ≤ created < 2026-12-30` (tickets from ISO week 11 through 29 Dec).
 
 Includes capacity-impact WoW charts, SLA, demand timing, case types, hotspots, closers, and a filterable raw case dump.
 

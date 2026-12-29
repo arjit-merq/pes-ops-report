@@ -1,6 +1,6 @@
 /* MerQube PE Support Ops Report — executive SPA */
 
-const ASSET_VERSION = "20260827a";
+const ASSET_VERSION = "20261229b";
 
 const COLORS = {
   teal: "#0f7a3a",
@@ -21,7 +21,7 @@ const SECTIONS = [
   { id: "home", num: "00", title: "Cover", sub: "Executive summary" },
   { id: "overview", num: "01", title: "Overview", sub: "Volume & open cases" },
   { id: "timing", num: "02", title: "Demand timing", sub: "When cases arrive (IST)" },
-  { id: "impact", num: "03", title: "Resolution trend", sub: "Mar → Aug improvement" },
+  { id: "impact", num: "03", title: "Resolution trend", sub: "Mar → Dec path" },
   { id: "types", num: "04", title: "Case types", sub: "What work looks like" },
   { id: "sla", num: "05", title: "SLA performance", sub: "Response & resolution detail" },
   { id: "hotspots", num: "06", title: "Hotspots", sub: "Recurring systems" },
@@ -194,7 +194,7 @@ function buildHome(report) {
         <p class="cover-lead">
           Executive walkthrough of Platform Engineering Support cases from
           ${report.window_label || report.window}, with week-on-week Highest/High
-          resolution trending through June and July.
+          resolution trending from June through December.
         </p>
         <div class="cover-actions">
           <button class="btn btn-primary" data-nav="overview">Start review</button>
@@ -202,13 +202,13 @@ function buildHome(report) {
         <div class="cover-stats">
           <div class="stat-pill"><div class="label">PES cases</div><div class="value">${ov.n}</div></div>
           <div class="stat-pill"><div class="label">Closed</div><div class="value">${fmtPct(ov.closed_pct)}</div></div>
-          <div class="stat-pill"><div class="label">Highest SLA (Jun–Jul)</div><div class="value">${fmtPct(highest?.summer?.resolution_meet_pct ?? highest?.after?.resolution_meet_pct)}</div></div>
-          <div class="stat-pill"><div class="label">High SLA (Jun–Jul)</div><div class="value">${fmtPct(high?.summer?.resolution_meet_pct ?? high?.after?.resolution_meet_pct)}</div></div>
+          <div class="stat-pill"><div class="label">Highest SLA (Jun–Dec)</div><div class="value">${fmtPct(highest?.summer?.resolution_meet_pct ?? highest?.after?.resolution_meet_pct)}</div></div>
+          <div class="stat-pill"><div class="label">High SLA (Jun–Dec)</div><div class="value">${fmtPct(high?.summer?.resolution_meet_pct ?? high?.after?.resolution_meet_pct)}</div></div>
         </div>
         ${insights("What this review answers", [
           "What is the current support volume and open backlog?",
           "When does demand arrive during the day?",
-          "Did Highest/High resolution improve from early spring into June–July?",
+          "Did Highest/High resolution improve from early spring into June–December?",
           "What kinds of cases and systems drive the most pain?",
         ])}
       </div>
@@ -228,7 +228,7 @@ function buildOverview(report) {
           ${kpi("Opened", ov.n)}
           ${kpi("Closed now", ov.closed_now, `${ov.closed_pct}%`)}
           ${kpi("Still open", ov.open_now, "matches live open JQL")}
-          ${kpi("Response SLA", fmtPct(resp.meet_pct), `${resp.n_met}/${resp.n_applicable} · Mar–Aug cohort (through 23 Aug)`)}
+          ${kpi("Response SLA", fmtPct(resp.meet_pct), `${resp.n_met}/${resp.n_applicable} · Mar–Dec cohort (through 29 Dec)`)}
         </div>
         <div class="grid-2">
           ${card("Open vs closed", `<div class="chart-box"><canvas id="c-open"></canvas></div>`)}
@@ -275,26 +275,26 @@ function buildImpact(report) {
     <section class="view" data-view="impact">
       ${pageHead(
         s,
-        `Highest & High resolution from ${def.window_label || def.window_start}. Compare Mar–May vs Jun–Jul, then read the week-on-week charts.`,
+        `Highest & High resolution from ${def.window_label || def.window_start}. Compare Mar–May vs Jun–Dec, then read the week-on-week charts.`,
       )}
       <div class="content">
         ${insights("How to read this", [
-          "General March → August trajectory for Highest and High priority PE support cases.",
-          "Headline comparison: tickets that <em>arrived</em> in Mar–May vs Jun–Jul (created cohort).",
+          "General March → December trajectory for Highest and High priority PE support cases.",
+          "Headline comparison: tickets that <em>arrived</em> in Mar–May vs Jun–Dec (created cohort).",
           "Charts use week-of-resolution. Shaded band / marker marks the start of June.",
         ])}
         <div class="kpi-row">
           ${kpi(
-            "Highest mean TTR (Jun–Jul)",
+            "Highest mean TTR (Jun–Dec)",
             `${summer.mean_ttr_h}h`,
             `Mar–May ${early.mean_ttr_h}h → ${fmtDeltaPct(highest.mean_ttr_change_pct)}`,
-            "Mean time to resolution for Highest-priority tickets created in Jun–Jul (then closed). TTR = calendar hours from created → first terminal status. Lower is better. Compared with the same metric for tickets created in Mar–May.",
+            "Mean time to resolution for Highest-priority tickets created in Jun–Dec (then closed). TTR = calendar hours from created → first terminal status. Lower is better. Compared with the same metric for tickets created in Mar–May.",
           )}
           ${kpi(
-            "Highest median TTR (Jun–Jul)",
+            "Highest median TTR (Jun–Dec)",
             `${summer.median_ttr_h}h`,
             `Mar–May ${early.median_ttr_h}h → ${fmtDeltaPct(highest.median_ttr_change_pct)}`,
-            "Median (50th percentile) time to resolution for Highest tickets created in Jun–Jul. Less skewed by a few very long outliers than the mean. Lower is better.",
+            "Median (50th percentile) time to resolution for Highest tickets created in Jun–Dec. Less skewed by a few very long outliers than the mean. Lower is better.",
           )}
           ${kpi(
             "Highest resolution SLA",
@@ -306,14 +306,14 @@ function buildImpact(report) {
             "High resolution SLA",
             fmtPct((high.summer || high.after).resolution_meet_pct),
             `Mar–May ${fmtPct((high.early || high.before).resolution_meet_pct)} → ${fmtPp(high.resolution_meet_pp)}`,
-            "Share of High-priority tickets that met the On-call resolution target: closed within 3 IST business days. Higher is better. Compared Mar–May → Jun–Jul for tickets created in each period.",
+            "Share of High-priority tickets that met the On-call resolution target: closed within 3 IST business days. Higher is better. Compared Mar–May → Jun–Dec for tickets created in each period.",
           )}
         </div>
         <div class="grid-2">
           ${card(
-            "Mar–May → Jun–Jul (created cohort)",
+            "Mar–May → Jun–Dec (created cohort)",
             table(
-              ["Priority", "n early", "n Jun–Jul", "Mean TTR Δ", "Median TTR Δ", "SLA meet Δ"],
+              ["Priority", "n early", "n Jun–Dec", "Mean TTR Δ", "Median TTR Δ", "SLA meet Δ"],
               ["Highest", "High", "Highest+High"].map((p) => {
                 const row = (wi.early_vs_summer_created || wi.before_after_created_cohort)[p];
                 return [
@@ -327,11 +327,11 @@ function buildImpact(report) {
               }),
             ),
           )}
-          ${insights("Jun–Jul takeaways", [
-            `Highest mean TTR fell ${Math.abs(highest.mean_ttr_change_pct)}% (${early.mean_ttr_h}h → ${summer.mean_ttr_h}h) for tickets filed in Jun–Jul vs Mar–May.`,
-            `Highest resolution SLA meet rose ${fmtPp(highest.resolution_meet_pp)} (${fmtPct(early.resolution_meet_pct)} → ${fmtPct(summer.resolution_meet_pct)}).`,
-            `Highest+High SLA meet rose ${fmtPp(both.resolution_meet_pp)}; mean TTR ${fmtDeltaPct(both.mean_ttr_change_pct)}.`,
-            "Week-on-week charts below show the path into that summer improvement.",
+          ${insights("Jun–Dec takeaways", [
+            `Highest mean TTR ${highest.mean_ttr_change_pct < 0 ? "fell" : "rose"} ${Math.abs(highest.mean_ttr_change_pct)}% (${early.mean_ttr_h}h → ${summer.mean_ttr_h}h) for tickets filed in Jun–Dec vs Mar–May.`,
+            `Highest resolution SLA meet ${highest.resolution_meet_pp < 0 ? "fell" : "rose"} ${fmtPp(highest.resolution_meet_pp)} (${fmtPct(early.resolution_meet_pct)} → ${fmtPct(summer.resolution_meet_pct)}).`,
+            `Highest+High SLA meet ${both.resolution_meet_pp < 0 ? "fell" : "rose"} ${fmtPp(both.resolution_meet_pp)}; mean TTR ${fmtDeltaPct(both.mean_ttr_change_pct)}.`,
+            "Week-on-week charts below show the path from June through December.",
           ])}
         </div>
         ${card("Mean TTR by closed week (hours)", `<div class="chart-box tall"><canvas id="c-impact-mean"></canvas></div>`)}
@@ -347,7 +347,7 @@ function buildTiming(report) {
   const s = SECTIONS.find((x) => x.id === "timing");
   return `
     <section class="view" data-view="timing">
-      ${pageHead(s, "Created timestamps converted to Asia/Kolkata and grouped into 3-hour windows (Mar–Aug cohort (through 23 Aug)).")}
+      ${pageHead(s, "Created timestamps converted to Asia/Kolkata and grouped into 3-hour windows (Mar–Dec cohort (through 29 Dec)).")}
       <div class="content">
         <div class="grid-2">
           ${card("Opened by IST window", `<div class="chart-box"><canvas id="c-ist"></canvas></div>`)}
@@ -387,7 +387,7 @@ function buildSla(report) {
   const reso = report.sla_resolution.overall;
   return `
     <section class="view" data-view="sla">
-      ${pageHead(s, "Mapped to On-call Guidelines response and resolution targets (Mar–Aug cohort (through 23 Aug)).")}
+      ${pageHead(s, "Mapped to On-call Guidelines response and resolution targets (Mar–Dec cohort (through 29 Dec)).")}
       <div class="content">
         <div class="kpi-row">
           ${kpi("Response meet", fmtPct(resp.meet_pct), `${report.sla_response.breach_count} breaches`)}
@@ -447,7 +447,7 @@ function buildTypes(report) {
   const s = SECTIONS.find((x) => x.id === "types");
   return `
     <section class="view" data-view="types">
-      ${pageHead(s, `Summary/description classifier on the Mar–Aug cohort (through 23 Aug). Low-confidence labels: ${report.case_types.low_confidence_count}.`)}
+      ${pageHead(s, `Summary/description classifier on the Mar–Dec cohort (through 29 Dec). Low-confidence labels: ${report.case_types.low_confidence_count}.`)}
       <div class="content">
         <div class="grid-2">
           ${card("Volume by case type", `<div class="chart-box tall"><canvas id="c-types"></canvas></div>`)}
@@ -478,7 +478,7 @@ function buildHotspots(report) {
   const s = SECTIONS.find((x) => x.id === "hotspots");
   return `
     <section class="view" data-view="hotspots">
-      ${pageHead(s, "Recurring systems and alert patterns matched from ticket summaries (Mar–Aug cohort (through 23 Aug)).")}
+      ${pageHead(s, "Recurring systems and alert patterns matched from ticket summaries (Mar–Dec cohort (through 29 Dec)).")}
       <div class="content">
         ${card("Top hotspots", `<div class="chart-box tall"><canvas id="c-hot"></canvas></div>`)}
         ${card(
@@ -503,7 +503,7 @@ function buildMonthly(report) {
   const s = SECTIONS.find((x) => x.id === "monthly");
   return `
     <section class="view" data-view="monthly">
-      ${pageHead(s, "Created month in IST — volume and SLA trajectory (Mar–Aug cohort (through 23 Aug)).")}
+      ${pageHead(s, "Created month in IST — volume and SLA trajectory (Mar–Dec cohort (through 29 Dec)).")}
       <div class="content">
         <div class="grid-2">
           ${card("Opened vs still open", `<div class="chart-box"><canvas id="c-mvol"></canvas></div>`)}
@@ -534,7 +534,7 @@ function buildWfi(report) {
   const dwell = report.wfi.dwell_hours || {};
   return `
     <section class="view" data-view="wfi">
-      ${pageHead(s, (report.wfi.definition || "Time spent in Waiting for Input.") + " (Mar–Aug cohort (through 23 Aug))")}
+      ${pageHead(s, (report.wfi.definition || "Time spent in Waiting for Input.") + " (Mar–Dec cohort (through 29 Dec))")}
       <div class="content">
         <div class="kpi-row">
           ${kpi("Ever WFI", report.wfi.n_ever_wfi)}
@@ -584,7 +584,7 @@ function buildPeople(report) {
     <section class="view" data-view="people">
       ${pageHead(
         s,
-        `Closer = author of first changelog transition to a terminal status. Closer ≠ top-commenter on ${fmtPct(cw.mismatch_pct)} of closed tickets (${cw.n_mismatch}/${cw.n_closed_with_closer}). Mar–Aug cohort (through 23 Aug).`,
+        `Closer = author of first changelog transition to a terminal status. Closer ≠ top-commenter on ${fmtPct(cw.mismatch_pct)} of closed tickets (${cw.n_mismatch}/${cw.n_closed_with_closer}). Mar–Dec cohort (through 29 Dec).`,
       )}
       <div class="content">
         ${card("Tickets closed (changelog closer)", `<div class="chart-box tall"><canvas id="c-closers"></canvas></div>`)}
@@ -637,7 +637,7 @@ function buildReporters(report) {
     <section class="view" data-view="reporters">
       ${pageHead(
         s,
-        `${r.n_unique_reporters} unique reporters · alert-like summaries ${r.alertish_summary_count} (${r.alertish_pct}%). Mar–Aug cohort (through 23 Aug).`,
+        `${r.n_unique_reporters} unique reporters · alert-like summaries ${r.alertish_summary_count} (${r.alertish_pct}%). Mar–Dec cohort (through 29 Dec).`,
       )}
       <div class="content">
         ${card("Top reporters", `<div class="chart-box tall"><canvas id="c-reporters"></canvas></div>`)}
@@ -738,7 +738,7 @@ function buildPain(report) {
   const s = SECTIONS.find((x) => x.id === "pain");
   return `
     <section class="view" data-view="pain">
-      ${pageHead(s, `${report.pain_points.pr_mention_count} tickets mention a GitHub PR in comments (Mar–Aug cohort (through 23 Aug)).`)}
+      ${pageHead(s, `${report.pain_points.pr_mention_count} tickets mention a GitHub PR in comments (Mar–Dec cohort (through 29 Dec)).`)}
       <div class="content">
         ${insights("Narrative", report.pain_points.narrative_bullets)}
         ${card("Theme frequency", `<div class="chart-box tall"><canvas id="c-themes"></canvas></div>`)}

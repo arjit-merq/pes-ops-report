@@ -1,6 +1,6 @@
-/* Standalone PES Mar→Aug trends page */
+/* Standalone PES Mar→Dec trends page */
 
-const ASSET_VERSION = "20260827v";
+const ASSET_VERSION = "20261229v";
 
 const COLORS = {
   before: "#94a3b8",
@@ -113,7 +113,7 @@ function renderStories(stories) {
       <div class="impact-delta">
         <div class="before"><div>Mar–May</div><div>${s.before_label}</div></div>
         <div class="arrow">${s.delta_label}</div>
-        <div class="after"><div>Jun–Aug</div><div>${s.after_label}</div></div>
+        <div class="after"><div>Jun–Dec</div><div>${s.after_label}</div></div>
       </div>
       ${s.detail ? `<p class="detail">${s.detail}</p>` : ""}
     </article>`
@@ -124,7 +124,7 @@ function renderStories(stories) {
 function phaseLegend() {
   return `<div class="phase-note">
     <span class="dot before"></span> Mar–May (before)
-    <span class="dot after" style="margin-left:12px"></span> Jun–Aug (after ~June)
+    <span class="dot after" style="margin-left:12px"></span> Jun–Dec (after ~June)
   </div>`;
 }
 
@@ -184,7 +184,7 @@ function buildPage(data) {
   root.innerHTML = `
     <p class="trends-lead">
       Created-cohort trends for PES tickets from <strong>${data.window_label}</strong>.
-      Impact cards compare <strong>Mar–May vs Jun–Aug</strong> (tickets that arrived after ~June).
+      Impact cards compare <strong>Mar–May vs Jun–Dec</strong> (tickets that arrived after ~June).
     </p>
 
     <section class="section-block">
@@ -196,7 +196,7 @@ function buildPage(data) {
 
     <section class="section-block">
       <h2>Cases opened by month</h2>
-      <p class="sub">Created month in IST — demand stayed steady after June (${impact.all.before.n_opened} Mar–May → ${impact.all.after.n_opened} Jun–Aug).</p>
+      <p class="sub">Created month in IST — demand after June (${impact.all.before.n_opened} Mar–May → ${impact.all.after.n_opened} Jun–Dec).</p>
       ${phaseLegend()}
       <div class="chart-row">
         <div class="chart-box"><canvas id="chart-monthly-in"></canvas></div>
